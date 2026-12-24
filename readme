@@ -70,10 +70,38 @@ These options are fairly self-explanatory, but of note are:
   about themes, please refer to chroma's gallery [1].
 
 
+NOTES
+
+• Run legit behind a TLS terminating proxy like relayd(8) or nginx.
+• Cloning only works in bare repos -- this is a limitation inherent to git. You
+  can still view non-bare repos just fine in legit.
+• Pushing over https, while supported, is disabled because auth is a
+  pain. Use ssh.
+• Paths are unveil(2)'d on OpenBSD.
+
+
+LICENSE
+
+legit is licensed under MIT.
+
+
 DOCKER
 
 This fork publishes a multi-platform (linux/amd64, linux/arm64) edge
-image: ghcr.io/vapenyk/legit:edge.
+image: ghcr.io/vapenyk/legit:edge. [2]
+
+There are no versioned releases. The edge image is built manually from
+main; each build also publishes a sha-<commit> tag. Ordinary commits and
+pushes to main do not trigger a build. Go to
+Actions -> Edge image -> Run workflow and choose main, or run:
+
+    gh workflow run edge.yml --ref main
+
+The image is cross-compiled natively by Go: the builder stage runs on
+$BUILDPLATFORM with GOOS/GOARCH set to the target, and the final
+FROM scratch stage only receives the resulting static binary together
+with the baked-in templates, static files and default config. No QEMU
+emulation is involved.
 
 Create a project directory, download the Compose file and config, edit
 config.yaml for your host (server.name and repo.scanPath), then start
@@ -94,27 +122,5 @@ To build the image locally from the current source tree:
 
     docker compose -f compose.yml -f compose.build.yaml up -d --build
 
-There are no versioned releases. The edge image is built manually from
-main; each build also publishes a sha-<commit> tag. Go to
-Actions -> Edge image -> Run workflow and choose main, or run:
-
-    gh workflow run edge.yml --ref main
-
-Ordinary commits and pushes to main do not trigger a build. [2]
-
-
-NOTES
-
-• Run legit behind a TLS terminating proxy like relayd(8) or nginx.
-• Cloning only works in bare repos -- this is a limitation inherent to git. You
-  can still view non-bare repos just fine in legit.
-• Pushing over https, while supported, is disabled because auth is a
-  pain. Use ssh.
-• Paths are unveil(2)'d on OpenBSD.
-
-LICENSE
-
-legit is licensed under MIT.
-
 [1]: https://swapoff.org/chroma/playground/
-[2]: https://github.com/icyphox/legit/pkgs/container/legit
+[2]: https://github.com/vapenyk/legit/pkgs/container/legit
