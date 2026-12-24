@@ -70,6 +70,39 @@ These options are fairly self-explanatory, but of note are:
   about themes, please refer to chroma's gallery [1].
 
 
+DOCKER
+
+This fork publishes a multi-platform (linux/amd64, linux/arm64) edge
+image: ghcr.io/vapenyk/legit:edge.
+
+Create a project directory, download the Compose file and config, edit
+config.yaml for your host (server.name and repo.scanPath), then start
+the service:
+
+    mkdir -p ~/legit
+    cd ~/legit
+    curl -fsSL https://raw.githubusercontent.com/vapenyk/legit/main/compose.yml -o compose.yml
+    curl -fsSL https://raw.githubusercontent.com/vapenyk/legit/main/config.yaml -o config.yaml
+    docker compose up -d
+
+The web interface listens on http://HOST:5555 and serves the bare repos
+found in /var/www/git (or whatever repo.scanPath is set to in
+config.yaml). Templates and static files are baked into the image and
+can be overridden with bind mounts.
+
+To build the image locally from the current source tree:
+
+    docker compose -f compose.yml -f compose.build.yaml up -d --build
+
+There are no versioned releases. The edge image is built manually from
+main; each build also publishes a sha-<commit> tag. Go to
+Actions -> Edge image -> Run workflow and choose main, or run:
+
+    gh workflow run edge.yml --ref main
+
+Ordinary commits and pushes to main do not trigger a build. [2]
+
+
 NOTES
 
 • Run legit behind a TLS terminating proxy like relayd(8) or nginx.
@@ -78,7 +111,6 @@ NOTES
 • Pushing over https, while supported, is disabled because auth is a
   pain. Use ssh.
 • Paths are unveil(2)'d on OpenBSD.
-• Docker images are available ghcr.io/icyphox/legit:{master,latest,vX.Y.Z}. [2]
 
 LICENSE
 
