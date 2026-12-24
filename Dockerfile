@@ -11,14 +11,16 @@ RUN go mod download
 COPY . .
 RUN go mod verify && CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -o legit
 
-FROM scratch
+FROM alpine:3.22
+
+RUN apk add --no-cache git
 
 WORKDIR /app
 
-COPY static ./static
-COPY templates ./templates
-COPY config.yaml ./
 COPY --from=builder /app/legit ./
+COPY --from=builder /app/static ./static
+COPY --from=builder /app/templates ./templates
+COPY --from=builder /app/config.yaml ./
 
 EXPOSE 5555
 
